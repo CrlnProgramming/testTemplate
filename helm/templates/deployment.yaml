@@ -1,20 +1,18 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "my-python-script.fullname" . }}
+  name: {{ include "python-script.fullname" . }}
   labels:
-    {{- include "my-python-script.labels" . | nindent 4 }}
+    {{- include "python-script.labels" . | nindent 4 }}
 spec:
-  {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
-  {{- end }}
   selector:
     matchLabels:
-      {{- include "my-python-script.selectorLabels" . | nindent 6 }}
+      {{- include "python-script.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       labels:
-        {{- include "my-python-script.selectorLabels" . | nindent 8 }}
+        {{- include "python-script.selectorLabels" . | nindent 8 }}
     spec:
       containers:
         - name: {{ .Chart.Name }}
@@ -27,32 +25,10 @@ spec:
             {{- range .Values.script.args }}
             - {{ . | quote }}
             {{- end }}
-          env:
-            {{- range $key, $value := .Values.script.env }}
-            - name: {{ $key }}
-              value: {{ $value | quote }}
-            {{- end }}
-            {{- range $key, $value := .Values.config.variables }}
-            - name: {{ $key }}
-              value: {{ $value | quote }}
-            {{- end }}
-            {{- range $key, $value := .Values.script.secrets }}
-            - name: {{ $key }}
-              valueFrom:
-                secretKeyRef:
-                  name: {{ include "my-python-script.fullname" $ }}-secrets
-                  key: {{ $key }}
-            {{- end }}
           ports:
             - name: http
               containerPort: 80
               protocol: TCP
-          livenessProbe:
-            {{- toYaml .Values.livenessProbe | nindent 12 }}
-          readinessProbe:
-            {{- toYaml .Values.readinessProbe | nindent 12 }}
-          resources:
-            {{- toYaml .Values.resources | nindent 12 }}
           volumeMounts:
             {{- toYaml .Values.volumeMounts | nindent 12 }}
             {{- if .Values.config.files }}
@@ -64,17 +40,5 @@ spec:
         {{- if .Values.config.files }}
         - name: config-volume
           configMap:
-            name: {{ include "my-python-script.fullname" . }}-config
+            name: {{ include "python-script.fullname" . }}-config
         {{- end }}
-      {{- with .Values.nodeSelector }}
-      nodeSelector:
-        {{- toYaml . | nindent 8 }}
-      {{- end }}
-      {{- with .Values.affinity }}
-      affinity:
-        {{- toYaml . | nindent 8 }}
-      {{- end }}
-      {{- with .Values.tolerations }}
-      tolerations:
-        {{- toYaml . | nindent 8 }}
-      {{- end }}

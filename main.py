@@ -1,7 +1,4 @@
 #!/usr/bin/env python3
-"""
-Простой тестовый Python скрипт для демонстрации работы в Kubernetes
-"""
 
 import os
 import time
@@ -37,7 +34,6 @@ class SimpleApp:
             'config_path': os.getenv('CONFIG_PATH', '/etc/config/app.conf')
         }
         
-        # Чтение конфигурационного файла если он существует
         if os.path.exists(config['config_path']):
             try:
                 with open(config['config_path'], 'r') as f:
