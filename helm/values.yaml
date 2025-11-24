@@ -1,0 +1,30 @@
+### TODO: UPD FOR SCRIPT
+---
+vault-secrets:
+  enabled: true
+  secretStore:
+    name: vault-secret-store
+    k8sClusterName: eso-c-dev-sec
+    vaultRole: ecpk-core
+    vaultPath: ecpk-core
+    vaultUrl: https://vault.ds.ecpk.sibintek.ru
+  secrets:
+    - name: vaultwarden
+      vaultSecrets:
+       -  vaultSecretPath: vaultwarden
+          keys:
+            - vaultKey: SMTP_USERNAME
+            - vaultKey: SMTP_PASSWORD
+    - name: admin-token
+      vaultSecrets:
+       -  vaultSecretPath: vaultwarden
+          keys:
+            - vaultKey: ADMIN_TOKEN
+
+
+#---
+#script:
+#  path: "/app/main.py"
+#  args:
+#    - "--config"
+#    - "/etc/config/app.conf"

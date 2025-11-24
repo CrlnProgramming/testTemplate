@@ -1,0 +1,93 @@
+# Patterns to ignore when building packages.
+# This supports shell glob matching, relative path matching, and
+# negation (prefixed with !). Only one pattern per line.
+
+# Common VCS
+.git/
+.gitignore
+.gitattributes
+
+# Common backup files
+*.bak
+*.backup
+*.tmp
+
+# Various IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Docker
+Dockerfile
+.dockerignore
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+env.bak/
+venv.bak/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Distribution
+dist/
+build/
+*.egg-info/
+.eggs/
+
+# Logs
+*.log
+logs/
+
+# Documentation
+docs/
+*.md
+
+# Temporary files
+tmp/
+temp/
+
+# Application configs (except values.yaml)
+*.env
+config.local.yaml
+
+# Chart development files
+crds/
+ci/
+
+# Ignore chart dependencies except the charts directory
+!charts/
+
+# Ignore everything except Chart.yaml, values.yaml, templates/, charts/ and .helmignore
+*
+!/templates/
+!charts/
+!Chart.yaml
+!values.yaml
+!.helmignore
+
+# But exclude tests from templates
+templates/tests/
+
+# Allow specific files in templates
+templates/*.yaml
+templates/*.tpl
