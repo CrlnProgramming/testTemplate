@@ -2,8 +2,7 @@ apiVersion: v2
 name: python-script
 description: A Helm chart for Python script
 type: application
-version: 0.1.0
-appVersion: "1.0"
+version: 2.1.1
 
 annotations:
   description: "Helm chart for Python script deployment"

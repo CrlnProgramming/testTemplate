@@ -1,0 +1,4 @@
+parametrs: 
+  - name: "someCharts"
+    value: "Charts"
+    link: "somelink"

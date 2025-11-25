@@ -1,11 +1,29 @@
+namespace: default
+
+cronjob:
+  schedule: "0 * * * *"
+  startingDeadlineSeconds: 60
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  suspend: false
+
 image:
-  repository: my-python-app
-  tag: "latest"
+  repository: python-cron
+  tag: latest
   pullPolicy: IfNotPresent
-  imagePullSecrets: []
+  pullSecrets: []
 
 script:
-  path: /app/script.py
+  path: /app/main.py
+
+env:
+  ENV_VAR: "value"
+  PYTHONPATH: "/app"
+
+volumes: []
+
+volumeMounts: []
 
 resources:
   requests:
@@ -15,16 +33,5 @@ resources:
     memory: "128Mi"
     cpu: "100m"
 
-volumes:
-  - name: config-volume
-    configMap:
-      name: my-config
-
-volumeMounts:
-  - name: config-volume
-    mountPath: /app/config
-
-config:
-  files:
-    config.json: |
-      {"key": "value"}
+files:
+  fileName: "app-config.yml"
