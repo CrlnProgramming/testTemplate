@@ -1,0 +1,47 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "python-script.fullname" . }}
+  namespace: default
+  labels:
+    {{- include "python-script.labels" . | nindent 4 }}
+spec:
+  schedule: "0 * * * *"  # Каждый час в 0 минут
+  startingDeadlineSeconds: 60
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            {{- include "python-script.selectorLabels" . | nindent 8 }}
+        spec:
+          containers:
+          - name: {{ .Chart.Name }}
+            image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+            imagePullPolicy: {{ .Values.image.pullPolicy }}
+            command: 
+              - python
+              - {{ .Values.script.path }}
+            env:
+            - name: ENV_VAR
+              value: "value"
+            {{- if .Values.volumes }}
+            volumeMounts:
+              {{- toYaml .Values.volumeMounts | nindent 12 }}
+            {{- end }}
+            {{- if .Values.resources }}
+            resources:
+              {{- toYaml .Values.resources | nindent 12 }}
+            {{- end }}
+          {{- if .Values.volumes }}
+          volumes:
+            {{- toYaml .Values.volumes | nindent 12 }}
+          {{- end }}
+          {{- if .Values.image.imagePullSecrets }}
+          imagePullSecrets:
+            {{- toYaml .Values.image.imagePullSecrets | nindent 12 }}
+          {{- end }}
+          restartPolicy: OnFailure

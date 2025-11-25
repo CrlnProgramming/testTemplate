@@ -2,12 +2,9 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: {{ include "my-python-script.fullname" . }}-config
+  name: {{ include "python-script.fullname" . }}-config
   labels:
-    {{- include "my-python-script.labels" . | nindent 4 }}
+    {{- include "python-script.labels" . | nindent 4 }}
 data:
-  {{- range $key, $value := .Values.config.files }}
-  {{ $key }}: |
-    {{- $value | nindent 4 }}
-  {{- end }}
+  {{- toYaml .Values.config.files | nindent 2 }}
 {{- end }}

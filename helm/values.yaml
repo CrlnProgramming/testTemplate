@@ -1,22 +1,12 @@
-replicaCount: 1
-
 image:
   repository: my-python-app
-  tag: "3.9-slim"
+  tag: "latest"
   pullPolicy: IfNotPresent
+  imagePullSecrets: []
 
 script:
-  path: "main.py"
-  args: []
-  env: {}
+  path: /app/script.py
 
-config:
-  files: {}
-
-volumeMounts: []
-volumes: []
-
-# Опционально, но рекомендуется:
 resources:
   requests:
     memory: "64Mi"
@@ -25,20 +15,16 @@ resources:
     memory: "128Mi"
     cpu: "100m"
 
-livenessProbe:
-  exec:
-    command:
-    - python
-    - -c
-    - "import sys; sys.exit(0)"
-  initialDelaySeconds: 30
-  periodSeconds: 10
+volumes:
+  - name: config-volume
+    configMap:
+      name: my-config
 
-readinessProbe:
-  exec:
-    command:
-    - python
-    - -c
-    - "import sys; sys.exit(0)"
-  initialDelaySeconds: 5
-  periodSeconds: 5
+volumeMounts:
+  - name: config-volume
+    mountPath: /app/config
+
+config:
+  files:
+    config.json: |
+      {"key": "value"}
