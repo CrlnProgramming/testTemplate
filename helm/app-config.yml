@@ -1,4 +1,6 @@
-parametrs: 
+charts: 
   - name: "someCharts"
-    value: "Charts"
-    link: "somelink"
+    url: "somelink"
+    AllocatedProjects: 
+      - ecpk-core
+      - ecpk-cicd

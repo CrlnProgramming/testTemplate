@@ -1,3 +1,4 @@
+---
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -7,51 +8,35 @@ metadata:
     {{- include "python-script.labels" . | nindent 4 }}
 spec:
   schedule: {{ .Values.cronjob.schedule | quote }}
-  startingDeadlineSeconds: {{ .Values.cronjob.startingDeadlineSeconds }}
-  concurrencyPolicy: {{ .Values.cronjob.concurrencyPolicy }}
-  successfulJobsHistoryLimit: {{ .Values.cronjob.successfulJobsHistoryLimit }}
-  failedJobsHistoryLimit: {{ .Values.cronjob.failedJobsHistoryLimit }}
-  {{- if .Values.cronjob.suspend }}
-  suspend: {{ .Values.cronjob.suspend }}
-  {{- end }}
   jobTemplate:
-    metadata:
-      labels:
-        {{- include "python-script.selectorLabels" . | nindent 8 }}
     spec:
       template:
-        metadata:
-          labels:
-            {{- include "python-script.selectorLabels" . | nindent 8 }}
         spec:
           containers:
           - name: {{ .Chart.Name }}
             image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
-            imagePullPolicy: {{ .Values.image.pullPolicy }}
-            command: 
-              - python
-              - {{ .Values.script.path }}
+            command: ["python", "{{ .Values.script.path }}"]
             {{- if .Values.env }}
             env:
-              {{- range $key, $value := .Values.env }}
-              - name: {{ $key }}
-                value: {{ $value | quote }}
-              {{- end }}
+            {{- toYaml .Values.env | nindent 14 }}
             {{- end }}
-            {{- if .Values.volumeMounts }}
             volumeMounts:
-              {{- toYaml .Values.volumeMounts | nindent 12 }}
+            - name: config-volume
+              mountPath: /app/{{ .Values.files.fileName }}
+              subPath: {{ .Values.files.fileName }}
+              readOnly: true
+            {{- if .Values.volumeMounts }}
+            {{- toYaml .Values.volumeMounts | nindent 12 }}
             {{- end }}
             {{- if .Values.resources }}
             resources:
-              {{- toYaml .Values.resources | nindent 12 }}
+            {{- toYaml .Values.resources | nindent 12 }}
             {{- end }}
-          {{- if .Values.volumes }}
           volumes:
-            {{- toYaml .Values.volumes | nindent 12 }}
-          {{- end }}
-          {{- if .Values.image.pullSecrets }}
-          imagePullSecrets:
-            {{- toYaml .Values.image.pullSecrets | nindent 12 }}
+          - name: config-volume
+            configMap:
+              name: {{ include "python-script.fullname" . }}-config
+          {{- if .Values.volumes }}
+          {{- toYaml .Values.volumes | nindent 10 }}
           {{- end }}
           restartPolicy: OnFailure

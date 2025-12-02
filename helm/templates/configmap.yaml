@@ -1,9 +1,11 @@
+---
 apiVersion: v1
 kind: ConfigMap
 metadata:
   name: {{ include "python-script.fullname" . }}-config
+  namespace: {{ .Values.namespace | default "default" }}
   labels:
     {{- include "python-script.labels" . | nindent 4 }}
 data:
   {{ .Values.files.fileName }}: |
-    {{- .Files.Get (printf "files/%s" .Values.files.fileName) | nindent 4 }}
+{{ .Files.Get "acp-charts.yml" | indent 4 }}

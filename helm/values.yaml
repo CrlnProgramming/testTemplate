@@ -34,4 +34,4 @@ resources:
     cpu: "100m"
 
 files:
-  fileName: "app-config.yml"
+  fileName: "acp-charts.yml"

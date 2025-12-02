@@ -6,6 +6,3 @@ version: 2.1.1
 
 annotations:
   description: "Helm chart for Python script deployment"
-
-# Зависимости (если нужны)
-# dependencies: []
